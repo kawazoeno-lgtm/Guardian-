@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLiteコネクタはネイティブenumを未サポートのためString+アプリ側バリデーション(zod)で制御する
+// PeriodType: "MONTHLY" | "YEARLY"
+// PeriodStatus: "OPEN" | "IN_PROGRESS" | "CLOSED"
+// TaskStatus: "NOT_STARTED" | "IN_PROGRESS" | "IN_REVIEW" | "DONE"
+// TaskCategory: "SALES" | "PURCHASE" | "EXPENSE" | "PAYROLL" | "FIXED_ASSET" | "TAX" | "REPORT" | "OTHER"
+
+model ClosingPeriod {
+  id        String       @id @default(cuid())
+  name      String
+  type      String       @default("MONTHLY")
+  startDate DateTime
+  endDate   DateTime
+  dueDate   DateTime
+  status    String       @default("OPEN")
+  tasks     ClosingTask[]
+  documents Document[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model ClosingTask {
+  id          String        @id @default(cuid())
+  period      ClosingPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  periodId    String
+  title       String
+  category    String        @default("OTHER")
+  status      String        @default("NOT_STARTED")
+  assignee    String?
+  dueDate     DateTime?
+  memo        String?
+  partner     Partner?      @relation(fields: [partnerId], references: [id])
+  partnerId   String?
+  documents   Document[]
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Partner {
+  id          String        @id @default(cuid())
+  name        String
+  kana        String?
+  type        String        @default("取引先")
+  contactName String?
+  email       String?
+  phone       String?
+  memo        String?
+  tasks       ClosingTask[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Document {
+  id         String        @id @default(cuid())
+  fileName   String
+  filePath   String
+  mimeType   String?
+  size       Int?
+  period     ClosingPeriod? @relation(fields: [periodId], references: [id], onDelete: SetNull)
+  periodId   String?
+  task       ClosingTask?  @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  taskId     String?
+  uploadedBy String?
+  createdAt  DateTime      @default(now())
+}
+
+model MfConnection {
+  id           String   @id @default(cuid())
+  accessToken  String
+  refreshToken String?
+  expiresAt    DateTime?
+  scope        String?
+  connectedAt  DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
