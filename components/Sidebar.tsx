@@ -5,6 +5,9 @@ const links = [
   { href: "/tasks", label: "決算タスク", icon: "✅" },
   { href: "/documents", label: "書類・証憑", icon: "📁" },
   { href: "/partners", label: "取引先マスタ", icon: "🏢" },
+  { href: "/marketing", label: "発信戦略", icon: "📣" },
+  { href: "/marketing/posts", label: "活動記録・投稿", icon: "📝" },
+  { href: "/settings/sns", label: "SNS・HP連携", icon: "🌐" },
   { href: "/settings/moneyforward", label: "MoneyForward連携", icon: "🔗" },
 ];
 

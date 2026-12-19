@@ -82,3 +82,67 @@ model MfConnection {
   connectedAt  DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------
+// SNS・情報発信(Instagram / Facebook / ホームページ・ブログ)
+// ---------------------------------------------------------------
+// ChannelKey: "INSTAGRAM" | "FACEBOOK" | "BLOG"
+// PublicationStatus: "DRAFT" | "READY" | "PUBLISHED" | "SKIPPED"
+
+// 各チャネルの役割・URL・目標本数(「つなげておく」ための基本情報)
+model Channel {
+  key            String   @id
+  displayName    String
+  profileUrl     String?
+  handle         String?
+  purpose        String?
+  targetPerMonth Int      @default(4)
+  updatedAt      DateTime @updatedAt
+}
+
+// Meta(Facebookページ + Instagramビジネスアカウント)のOAuth接続情報
+model MetaConnection {
+  id             String    @id @default(cuid())
+  userToken      String
+  expiresAt      DateTime?
+  pagesJson      String    @default("[]")
+  pageId         String?
+  pageName       String?
+  pageToken      String?
+  igUserId       String?
+  igUsername     String?
+  connectedAt    DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// 活動記録:1つの活動から Instagram / Facebook / ブログ の原稿を作る
+model ActivityPost {
+  id           String               @id @default(cuid())
+  title        String
+  activityDate DateTime
+  place        String?
+  summary      String
+  imageUrl     String?
+  igCaption    String?
+  fbBody       String?
+  blogTitle    String?
+  blogBody     String?
+  publications ChannelPublication[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+}
+
+model ChannelPublication {
+  id          String       @id @default(cuid())
+  post        ActivityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId      String
+  channel     String
+  status      String       @default("DRAFT")
+  externalId  String?
+  externalUrl String?
+  error       String?
+  publishedAt DateTime?
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([postId, channel])
+}
